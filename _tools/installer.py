@@ -338,7 +338,7 @@ def driver_ok(plan, spec):
 # ---------------------------------------------------------------- Python
 def install_python(version):
     step(T("Installing portable Python %s (downloaded by uv)", "Instalando Python %s portable (descargado por uv)") % version)
-    current = output([PY, "-c", "import sys;print('%d.%d' % sys.version_info[:2])"]) if os.path.exists(PY) else None
+    current = output([PY, "-s", "-c", "import sys;print('%d.%d' % sys.version_info[:2])"]) if os.path.exists(PY) else None
     if current != version:
         if os.path.lexists(PYDIR):
             backup = "%s_old_%s" % (PYDIR, datetime.datetime.now().strftime("%Y%m%d_%H%M%S"))
@@ -369,7 +369,7 @@ def install_python(version):
             os.remove(os.path.join(folder, "EXTERNALLY-MANAGED"))
             break
     uv_pip("install", "-U", "pip", "setuptools", "wheel", "uv", what="pip", quiet=True)
-    ok("python_embeded: Python %s" % output([PY, "-c", "import platform;print(platform.python_version())"]))
+    ok("python_embeded: Python %s" % output([PY, "-s", "-c", "import platform;print(platform.python_version())"]))
 
 
 # ---------------------------------------------------------------- PyTorch
@@ -566,7 +566,7 @@ def check_saved_options():
 def check_libraries():
     """libraries of the system that many custom nodes need (OpenCV)"""
     test = "import ctypes\nfor n in ('libGL.so.1','libglib-2.0.so.0'):\n    try: ctypes.CDLL(n)\n    except OSError: print(n)"
-    missing = (output([PY, "-c", test]) or "").split()
+    missing = (output([PY, "-s", "-c", test]) or "").split()
     if missing:
         warn("%s: %s" % (T("Some custom nodes (OpenCV) will need these system libraries", "Algunos nodos (OpenCV) necesitaran estas librerias del sistema"), " ".join(missing)))
         if shutil.which("apt-get"):
